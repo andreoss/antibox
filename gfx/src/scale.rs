@@ -41,6 +41,18 @@ pub fn synthetic_mm(width: u32, height: u32, width_mm: u32, height_mm: u32) -> b
     near(width, width_mm) && near(height, height_mm)
 }
 
+fn reasonable_dpi_for_resolution(width: u32, height: u32, dpi: f64) -> bool {
+    let megapixels = (width as f64 * height as f64) / 1_000_000.0;
+    match megapixels {
+        mp if mp <= 1.0 => (70.0..=140.0).contains(&dpi),
+        mp if mp <= 2.5 => (75.0..=150.0).contains(&dpi),
+        mp if mp <= 4.0 => (80.0..=170.0).contains(&dpi),
+        mp if mp <= 8.5 => (85.0..=190.0).contains(&dpi),
+        mp if mp <= 16.0 => (90.0..=220.0).contains(&dpi),
+        _ => (50.0..=400.0).contains(&dpi),
+    }
+}
+
 pub fn physical_dpi(width: u32, height: u32, width_mm: u32, height_mm: u32) -> Option<i32> {
     if width_mm == 0 || height_mm == 0 {
         return None;
@@ -49,6 +61,9 @@ pub fn physical_dpi(width: u32, height: u32, width_mm: u32, height_mm: u32) -> O
     let dpi_y = height as f64 * 25.4 / height_mm as f64;
     let real = dpi_x.max(dpi_y);
     if !(50.0..=400.0).contains(&real) {
+        return None;
+    }
+    if !reasonable_dpi_for_resolution(width, height, real) {
         return None;
     }
     Some(comfort_dpi(real / 96.0))
@@ -73,7 +88,12 @@ pub fn detect(
             return comfort_dpi(ratio);
         }
     }
-    physical_dpi(width, height, width_mm, height_mm).unwrap_or_else(|| resolution_dpi(width, height))
+    let res = resolution_dpi(width, height);
+    match physical_dpi(width, height, width_mm, height_mm) {
+        Some(p) if p > res && res <= 96 => res,
+        Some(p) => p,
+        None => res,
+    }
 }
 
 #[cfg(test)]

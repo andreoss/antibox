@@ -26,6 +26,14 @@
     }
 
     #[test]
+    fn test_detect_no_upscale_on_fhd_physical() {
+        // Dense FHD laptop panels should keep 1x scaling.
+        assert_eq!(detect(1920, 1080, 309, 174, None), 96);
+        assert_eq!(detect(1920, 1080, 344, 194, None), 96);
+        assert_eq!(detect(1920, 1080, 294, 165, None), 96);
+    }
+
+    #[test]
     fn test_scaled_rounds() {
         set_dpi(96);
         assert_eq!(scaled(19), 19);

@@ -333,3 +333,20 @@ fn test_dragging_picks_rows_and_width() {
     assert_eq!(tv.drag_width(150), 150);
     assert_eq!(tv.drag_width(-5), 1);
 }
+
+#[test]
+fn test_custom_taskbar_height_override() {
+    antibox_core::scale::set_dpi(96);
+    crate::layout_preferences::set_taskbar_height_px(0);
+    crate::layout_preferences::set_taskbar_rows(1);
+    crate::layout_preferences::set_taskbar_double_height(false);
+    let base = TaskBar::bar_height();
+    assert_eq!(TaskBar::bar_height(), base, "zero means auto");
+    crate::layout_preferences::set_taskbar_height_px(10);
+    assert_eq!(TaskBar::bar_height(), 10, "custom height is used");
+    crate::layout_preferences::set_taskbar_height_px(50);
+    assert_eq!(TaskBar::bar_height(), 50, "larger custom height works");
+    crate::layout_preferences::set_taskbar_height_px(0);
+    assert_eq!(TaskBar::bar_height(), base, "reset to zero restores auto");
+}
+

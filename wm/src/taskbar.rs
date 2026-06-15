@@ -271,6 +271,10 @@ impl TaskBar {
     }
 
     pub(crate) fn bar_height() -> u16 {
+        let custom = crate::layout_preferences::taskbar_height_px();
+        if custom > 0 {
+            return custom;
+        }
         Self::bar_height_for(crate::layout_preferences::taskbar_double_height())
     }
 

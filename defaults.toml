@@ -49,6 +49,7 @@ width = 120
 rows = 1
 locked = true
 preview = true
+height = 0
 
 [omni]
 preview = true

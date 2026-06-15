@@ -21,6 +21,7 @@ pub struct LayoutPrefs {
     taskbar_width_px: u16,
     taskbar_rows: u8,
     taskbar_locked: bool,
+    taskbar_height_px: u16,
     pager_hover: bool,
     pager_grid: bool,
     winlist_preview: bool,
@@ -49,6 +50,7 @@ impl Default for LayoutPrefs {
             taskbar_width_px: 0,
             taskbar_rows: 1,
             taskbar_locked: true,
+            taskbar_height_px: 0,
             pager_hover: true,
             pager_grid: false,
             winlist_preview: true,
@@ -66,7 +68,7 @@ fn with<R>(f: impl FnOnce(&LayoutPrefs) -> R) -> R {
 
 fn with_mut(f: impl FnOnce(&mut LayoutPrefs)) {
     let mut guard = STATE.write().unwrap_or_else(std::sync::PoisonError::into_inner);
-    f(&mut guard);
+    f(&mut guard)
 }
 
 pub fn snapshot() -> LayoutPrefs {
@@ -185,6 +187,7 @@ pub fn apply_widget_prefs(prefs: &crate::wmconfig::Prefs) {
     set_winlist_preview(prefs.winlist.preview);
     set_pager_hover_preview(prefs.pager.preview);
     set_pager_grid(prefs.pager.style == "grid");
+    set_taskbar_height_px(prefs.taskbar.height);
 }
 
 pub fn taskbar_layout() -> Option<Vec<Widget>> {
@@ -203,7 +206,7 @@ pub fn taskbar_grouping() -> bool {
 }
 
 pub fn set_taskbar_show_titles(titles: bool) {
-    with_mut(|s| s.taskbar_titles = titles);
+    with_mut(|s| s.taskbar_titles = titles)
 }
 
 pub fn taskbar_show_titles() -> bool {
@@ -211,7 +214,7 @@ pub fn taskbar_show_titles() -> bool {
 }
 
 pub fn set_taskbar_double_height(v: bool) {
-    with_mut(|s| s.taskbar_double = v);
+    with_mut(|s| s.taskbar_double = v)
 }
 
 pub fn taskbar_double_height() -> bool {
@@ -219,7 +222,7 @@ pub fn taskbar_double_height() -> bool {
 }
 
 pub fn set_taskbar_wheel(v: bool) {
-    with_mut(|s| s.taskbar_wheel = v);
+    with_mut(|s| s.taskbar_wheel = v)
 }
 
 pub fn taskbar_wheel_enabled() -> bool {
@@ -242,7 +245,7 @@ pub fn pager_preview() -> bool {
 }
 
 pub fn set_pager_hover_preview(v: bool) {
-    with_mut(|s| s.pager_hover = v);
+    with_mut(|s| s.pager_hover = v)
 }
 
 pub fn pager_hover_preview() -> bool {
@@ -250,7 +253,7 @@ pub fn pager_hover_preview() -> bool {
 }
 
 pub fn set_pager_grid(v: bool) {
-    with_mut(|s| s.pager_grid = v);
+    with_mut(|s| s.pager_grid = v)
 }
 
 pub fn pager_grid() -> bool {
@@ -258,7 +261,7 @@ pub fn pager_grid() -> bool {
 }
 
 pub fn set_winlist_preview(v: bool) {
-    with_mut(|s| s.winlist_preview = v);
+    with_mut(|s| s.winlist_preview = v)
 }
 
 pub fn winlist_preview() -> bool {
@@ -266,7 +269,7 @@ pub fn winlist_preview() -> bool {
 }
 
 pub fn set_taskbar_position(position: crate::taskbar::TaskBarPosition) {
-    with_mut(|s| s.taskbar_position = position.code());
+    with_mut(|s| s.taskbar_position = position.code())
 }
 
 pub fn taskbar_position() -> crate::taskbar::TaskBarPosition {
@@ -279,7 +282,7 @@ pub fn taskbar_upright() -> bool {
 
 pub fn set_taskbar_width_px(px: i64) {
     let px = px.clamp(0, 1000) as u16;
-    with_mut(|s| s.taskbar_width_px = px);
+    with_mut(|s| s.taskbar_width_px = px)
 }
 
 pub fn taskbar_width_px() -> u16 {
@@ -288,7 +291,7 @@ pub fn taskbar_width_px() -> u16 {
 
 pub fn set_taskbar_rows(rows: i64) {
     let rows = rows.clamp(1, 4) as u8;
-    with_mut(|s| s.taskbar_rows = rows);
+    with_mut(|s| s.taskbar_rows = rows)
 }
 
 pub fn taskbar_rows() -> u16 {
@@ -296,15 +299,24 @@ pub fn taskbar_rows() -> u16 {
 }
 
 pub fn set_taskbar_locked(v: bool) {
-    with_mut(|s| s.taskbar_locked = v);
+    with_mut(|s| s.taskbar_locked = v)
 }
 
 pub fn taskbar_locked() -> bool {
     with(|s| s.taskbar_locked)
 }
 
+pub fn set_taskbar_height_px(px: i64) {
+    let px = px.clamp(0, 200) as u16;
+    with_mut(|s| s.taskbar_height_px = px)
+}
+
+pub fn taskbar_height_px() -> u16 {
+    with(|s| s.taskbar_height_px)
+}
+
 pub fn set_taskbar_preview(v: bool) {
-    with_mut(|s| s.taskbar_preview = v);
+    with_mut(|s| s.taskbar_preview = v)
 }
 
 pub fn taskbar_preview() -> bool {
@@ -312,7 +324,7 @@ pub fn taskbar_preview() -> bool {
 }
 
 pub fn set_omni_preview(v: bool) {
-    with_mut(|s| s.omni_preview = v);
+    with_mut(|s| s.omni_preview = v)
 }
 
 pub fn omni_preview() -> bool {
@@ -320,12 +332,12 @@ pub fn omni_preview() -> bool {
 }
 
 pub fn set_minimize_animation(v: bool) {
-    with_mut(|s| s.minimize_animation = v);
+    with_mut(|s| s.minimize_animation = v)
 }
 
 pub fn set_title_height(base: i64) {
     let base = base.clamp(-1, 128) as i16;
-    with_mut(|s| s.title_height = base);
+    with_mut(|s| s.title_height = base)
 }
 
 pub fn title_height_override() -> Option<u16> {
@@ -343,7 +355,7 @@ pub fn set_title_layout(left: &str, right: &str, justify: i64) {
     with_mut(|s| {
         s.title_left = Some(left);
         s.title_right = Some(right);
-        s.title_justify = justify;
+        s.title_justify = justify
     });
 }
 
@@ -361,7 +373,7 @@ fn taskbar_code(name: &str) -> Option<u8> {
 
 pub fn set_taskbar_align(name: &str) {
     let v = taskbar_code(name).unwrap_or(TASKBAR_ALIGN_THEME);
-    with_mut(|s| s.taskbar_align = v);
+    with_mut(|s| s.taskbar_align = v)
 }
 
 fn taskbar_code_resolved() -> u8 {

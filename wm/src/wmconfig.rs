@@ -107,6 +107,7 @@ pub struct TaskbarPrefs {
     pub width: i64,
     pub rows: i64,
     pub locked: bool,
+    pub height: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -233,6 +234,7 @@ impl Default for Prefs {
                 width: 120,
                 rows: 1,
                 locked: true,
+                height: 0,
             },
             omni: OmniPrefs { preview: true },
             launch: LaunchPrefs { items: String::new() },
@@ -587,6 +589,11 @@ pub fn apply_prefs(p: &mut Prefs, text: &str) {
                 ("taskbar", "locked") => {
                     if let Some(v) = value.as_bool() {
                         p.taskbar.locked = v;
+                    }
+                }
+                ("taskbar", "height") => {
+                    if let Some(v) = value.as_integer() {
+                        p.taskbar.height = v.clamp(0, 200);
                     }
                 }
                 ("winlist", "preview") => {
